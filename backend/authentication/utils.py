@@ -21,7 +21,7 @@ def send_password_reset_email(user):
         Hi {user.get_full_name()},
 
         We received a request to reset your password.
-        Click the link below to reset it:
+        Click the link below to reset it: 
         {reset_link}
 
         This link expires in 24 hours.
