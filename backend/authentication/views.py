@@ -91,6 +91,7 @@ class CustomLoginView(LoginView):
     def post(self, request, *args, **kwargs):
         email = (request.data.get("email") or "").lower().strip()
         password = request.data.get("password")
+        remember_me = request.data.get("remember_me", False)
 
         if not email or not password:
             return Response(
@@ -98,7 +99,18 @@ class CustomLoginView(LoginView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        return super().post(request, *args, **kwargs)
+        response = super().post(request, *args, **kwargs)
+
+        if response.status_code == 200:
+            refresh_str = response.data.get("refresh")
+            if refresh_str:
+                refresh_token = RefreshToken(refresh_str)
+                if remember_me:
+                    refresh_token.set_exp(lifetime=timedelta(days=14))
+                else:
+                    refresh_token.set_exp(lifetime=timedelta(hours=12))
+                response.data["refresh"] = str(refresh_token)
+        return response
 
 
 class GoogleLoginView(SocialLoginView):
@@ -159,18 +171,18 @@ class SetForgotPasswordView(APIView):
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             params = urlencode({"error": "invalid_link"})
             return HttpResponseRedirect(
-                f"{settings.FRONTEND_URL}/auth/password-error?{params}"
+                f"{settings.FRONTEND_URL}/api/authentication/password-error?{params}"
             )
 
         if not default_token_generator.check_token(user, token):
             params = urlencode({"error": "expired_or_invalid"})
             return HttpResponseRedirect(
-                f"{settings.FRONTEND_URL}/auth/password-error?{params}"
+                f"{settings.FRONTEND_URL}/api/authentication/password-error?{params}"
             )
 
         params = urlencode({"uid": uidb64, "token": token})
         return HttpResponseRedirect(
-            f"{settings.FRONTEND_URL}/auth/set-password?{params}"
+            f"{settings.FRONTEND_URL}/api/authentication/set-password?{params}"
         )
 
     def post(self, request, uidb64, token):

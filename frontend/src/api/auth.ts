@@ -90,3 +90,51 @@ export const googleLoginUser = async (accessToken:string) => {
   });
   return handleResponse(response);
 }
+
+
+export const verifyEmail = async (email: string, code: string) => {
+  const response = await fetch(`${API_BASE_URL}/verify-email/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, code }),
+  });
+
+  return handleResponse(response);
+};
+
+export const resendVerificationCode = async (email: string) => {
+  const response = await fetch(`${API_BASE_URL}/resend-verify/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  });
+
+  return handleResponse(response);
+};
+
+
+export const requestPasswordReset = async (email: string) => {
+  const response = await fetch(`${API_BASE_URL}/forgot-password/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  return handleResponse(response);
+};
+
+export const setForgotPassword = async (
+  uidb64: string,
+  token: string,
+  data: { new_password: string; confirm_password: string }
+) => {
+  const response = await fetch(`${API_BASE_URL}/set-password/${uidb64}/${token}/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return handleResponse(response);
+};

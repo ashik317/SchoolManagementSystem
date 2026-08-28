@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   User,
   Mail,
@@ -14,6 +14,7 @@ import {
 import { registerUser } from "../../api/auth";
 
 export default function Register() {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
   // 1. Form state
@@ -30,7 +31,6 @@ export default function Register() {
   // 2. Request status states
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
 
   // 3. Handle field input
   const handleChange = (
@@ -47,7 +47,6 @@ export default function Register() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setSuccess(false);
 
     try {
       await registerUser({
@@ -61,7 +60,8 @@ export default function Register() {
         password: formData.password,
       });
 
-      setSuccess(true);
+      // Redirect immediately to the verify-email page passing the email state
+      navigate("/auth/verify-email", { state: { email: formData.email } });
     } catch (err: any) {
       setError(err.message || "Failed to create account.");
     } finally {
@@ -131,12 +131,6 @@ export default function Register() {
           {error && (
             <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/50 text-red-400 text-xs rounded-xl">
               {error}
-            </div>
-          )}
-
-          {success && (
-            <div className="mb-4 p-3.5 bg-emerald-500/10 border border-emerald-500/50 text-emerald-400 text-xs rounded-xl">
-              Account created successfully!
             </div>
           )}
 

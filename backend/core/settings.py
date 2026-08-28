@@ -244,7 +244,7 @@ CORS_ALLOW_HEADERS = [
 # Frontend/backend URLs used for building email links (verify/reset/invite)
 
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000")
-BACKEND_URL = config("BACKEND_URL", default="http://localhost:8002")
+BACKEND_URL = config("BACKEND_URL", default="http://localhost:8000")
 
 
 # Email

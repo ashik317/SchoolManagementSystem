@@ -17,10 +17,16 @@ export default function Login() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    email: "",
+    email:
+      localStorage.getItem("rememberedEmail") &&
+      localStorage.getItem("rememberedEmail") !== "undefined"
+        ? localStorage.getItem("rememberedEmail")!
+        : "",
     password: "",
   });
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(
+    !!(localStorage.getItem("rememberedEmail") && localStorage.getItem("rememberedEmail") !== "undefined")
+  );
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,14 +45,25 @@ export default function Login() {
     setError(null);
 
     try {
-      await loginUser({
+      const res = await loginUser({
         email: formData.email,
         password: formData.password,
         remember_me: rememberMe,
       });
 
+      const storage = rememberMe ? localStorage : sessionStorage;
+      storage.setItem("authToken", res.access);
+      storage.setItem("refreshToken", res.refresh);
+
+      if (rememberMe) {
+        localStorage.setItem("rememberedEmail", formData.email);
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
+
       navigate("/dashboard");
     } catch (err) {
+      // Standard error display without redirecting to verify-email
       const message = err instanceof Error ? err.message : "Failed to log in.";
       setError(message);
     } finally {
@@ -60,13 +77,10 @@ export default function Login() {
     setError(null);
 
     try {
-      // Send token to Django backend
       const res = await googleLoginUser(tokenResponse.access_token);
-
-      // Store returned token/key if applicable (e.g. res.key or res.access)
-      if (res.key) {
-        localStorage.setItem("authToken", res.key);
-      }
+      const storage = rememberMe ? localStorage : sessionStorage;
+      storage.setItem("authToken", res.access);
+      storage.setItem("refreshToken", res.refresh);
 
       navigate("/dashboard");
     } catch (err) {
@@ -96,7 +110,7 @@ export default function Login() {
               <div className="h-9 w-9 rounded-xl bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center text-white">
                 <Sparkles className="w-5 h-5 text-indigo-200" />
               </div>
-              <span className="font-semibold text-lg tracking-wide text-white">Acme Inc.</span>
+              <span className="font-semibold text-lg tracking-wide text-white">School Management System.</span>
             </div>
 
             <h2 className="text-3xl lg:text-4xl font-extrabold text-white leading-tight mb-4">
@@ -204,9 +218,9 @@ export default function Login() {
                 <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
                   Password
                 </label>
-                <a href="#" className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline transition-colors">
+                <Link to="/auth/forgot-password" className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline transition-colors">
                   Forgot password?
-                </a>
+                </Link>
               </div>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
